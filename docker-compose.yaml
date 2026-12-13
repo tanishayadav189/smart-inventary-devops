@@ -1,0 +1,31 @@
+
+services:
+
+  database:
+    image: postgres:16
+    container_name: inventory-db
+    environment:
+      POSTGRES_DB: inventory
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  web:
+    build: ./app
+    container_name: inventory-app
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: database
+      DB_NAME: inventory
+      DB_USER: admin
+      DB_PASSWORD: admin123
+    depends_on:
+      - database
+
+volumes:
+  postgres_data:
